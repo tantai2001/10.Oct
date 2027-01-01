@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>10.Oct — Minimalist Pre-order Fashion Boutique</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+TC:wght@300;400;500;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pure: '#FFFFFF',
+            alabaster: '#FDFBFA',
+            stone: '#F5EFEA',
+            line: '#EADDD5',
+            ink: '#7A5D80',
+            darktext: '#231C24',
+            body: '#4A3C4D',
+            muted: '#857788',
+            blush: '#FEEB9C',
+            accent: '#D4A288',
+            sale: '#7A5D80',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', '"Noto Sans TC"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans TC"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: #FFFFFF;
+      color: #231C24;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans TC', sans-serif;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeUp 0.3s ease-out forwards; }
+
+    /* Minimal Marquee for Announcement Bar */
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 28s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Print Styling for Boutique Invoice / Bill */
+    @media print {
+      body * { visibility: hidden; }
+      #invoice-print-area, #invoice-print-area * { visibility: visible; }
+      #invoice-print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #FFFFFF !important;
+        color: #111111 !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col bg-pure text-ink">
+
+  <!-- ==================== ANNOUNCEMENT BAR ==================== -->
+  <div class="bg-ink text-pure text-[10px] sm:text-[11px] tracking-[0.2em] uppercase py-2 overflow-hidden no-print">
+    <div class="marquee-track">
+      <span class="px-8" id="announce-1">PRE-ORDER 7 - 10 NGÀY &nbsp;|&nbsp; GIAO HÀNG 7 QUỐC GIA</span>
+      <span class="px-8 text-blush" id="announce-2">•</span>
+      <span class="px-8" id="announce-3">PRE-ORDER 7 - 10 NGÀY &nbsp;|&nbsp; GIAO HÀNG 7 QUỐC GIA</span>
+      <span class="px-8 text-blush">•</span>
+      <span class="px-8" id="announce-4">PRE-ORDER 7 - 10 NGÀY &nbsp;|&nbsp; GIAO HÀNG 7 QUỐC GIA</span>
+      <span class="px-8 text-blush">•</span>
+      <span class="px-8" id="announce-5">PRE-ORDER 7 - 10 NGÀY &nbsp;|&nbsp; GIAO HÀNG 7 QUỐC GIA</span>
+      <span class="px-8 text-blush">•</span>
+    </div>
+  </div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-pure/95 backdrop-blur border-b border-line no-print">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-8 h-16 sm:h-20 grid grid-cols-3 items-center gap-2">
+
+      <!-- Left Menu (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-6 text-[11px] font-medium tracking-[0.16em] uppercase text-body">
+        <button onclick="scrollToCatalog('new')" class="hover:text-ink border-b border-transparent hover:border-ink pb-0.5 transition" data-i18n="navNew">Hàng mới</button>
+        <button onclick="scrollToCatalog('latest')" class="hover:text-ink border-b border-transparent hover:border-ink pb-0.5 transition" data-i18n="navLatest">Mẫu mới</button>
+        <button onclick="scrollToCatalog('sale')" class="hover:text-sale text-sale border-b border-transparent hover:border-sale pb-0.5 transition" data-i18n="navSale">Sale</button>
+        <button onclick="openTrackingModal()" class="hover:text-ink border-b border-transparent hover:border-ink pb-0.5 transition" data-i18n="navTrack">Theo dõi đơn</button>
+      </nav>
+
+      <!-- Mobile Menu Toggle -->
+      <div class="flex lg:hidden items-center gap-2">
+        <button onclick="toggleMobileMenu()" class="p-1.5 text-ink" aria-label="Menu">
+          <i data-lucide="menu" class="w-5 h-5 stroke-[1.5]"></i>
+        </button>
+        <button onclick="openTrackingModal()" class="p-1.5 text-ink" aria-label="Track">
+          <i data-lucide="package-search" class="w-5 h-5 stroke-[1.5]"></i>
+        </button>
+      </div>
+
+      <!-- Center Brand Logo & Avatar -->
+      <a href="#" onclick="scrollToCatalog('all'); return false;" class="flex items-center justify-center gap-2.5">
+        <img id="shop-avatar-img" src="https://placehold.co/80x80/7A5D80/FEEB9C?text=10.O"
+             onerror="this.src='https://placehold.co/80x80/7A5D80/FEEB9C?text=10.O'"
+             alt="Logo" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full object-cover border border-accent" />
+        <div class="text-center">
+          <span id="shop-name-header" class="font-serif text-xl sm:text-2xl font-semibold tracking-[0.22em] text-ink block leading-none">10.Oct</span>
+          <span id="shop-slogan-header" class="text-[9px] tracking-[0.28em] text-muted uppercase block mt-0.5">Boutique</span>
+        </div>
+      </a>
+
+      <!-- Right Controls: Lang, Country, Admin, Cart -->
+      <div class="flex items-center justify-end gap-1.5 sm:gap-3">
+        <!-- Language -->
+        <select id="lang-select" onchange="changeLanguage(this.value)" aria-label="Language"
+          class="hidden sm:block bg-pure border border-line text-[11px] font-medium px-2 py-1.5 focus:outline-none focus:border-ink cursor-pointer">
+          <option value="vi">VI</option>
+          <option value="en">EN</option>
+          <option value="zh">繁中</option>
+        </select>
+
+        <!-- Country -->
+        <select id="country-select" onchange="changeCountry(this.value)" aria-label="Country"
+          class="hidden md:block bg-pure border border-line text-[11px] font-medium px-2 py-1.5 focus:outline-none focus:border-ink cursor-pointer">
+        </select>
+
+        <!-- Admin Button -->
+        <button onclick="openAdminPanel()" class="flex items-center gap-1.5 border border-line hover:border-ink px-2.5 py-1.5 text-[11px] font-medium uppercase tracking-[0.1em] transition" title="Quản trị">
+          <i data-lucide="settings" class="w-3.5 h-3.5 stroke-[1.5]"></i>
+          <span class="hidden xl:inline" data-i18n="adminBtn">Quản trị</span>
+        </button>
+
+        <!-- Cart Button -->
+        <button onclick="openCartDrawer()" class="relative flex items-center gap-1.5 bg-ink text-pure hover:bg-body px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.1em] transition">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5 stroke-[1.5]"></i>
+          <span id="cart-badge" class="text-[11px] font-semibold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-line bg-pure px-4 py-4 space-y-3 text-xs uppercase tracking-[0.15em]">
+      <div class="flex flex-col gap-3">
+        <button onclick="scrollToCatalog('all'); toggleMobileMenu()" class="text-left py-1 border-b border-line/60" data-i18n="catAll">Tất cả</button>
+        <button onclick="scrollToCatalog('new'); toggleMobileMenu()" class="text-left py-1 border-b border-line/60" data-i18n="navNew">Hàng mới</button>
+        <button onclick="scrollToCatalog('latest'); toggleMobileMenu()" class="text-left py-1 border-b border-line/60" data-i18n="navLatest">Mẫu mới</button>
+        <button onclick="scrollToCatalog('sale'); toggleMobileMenu()" class="text-left py-1 border-b border-line/60 text-sale" data-i18n="navSale">Sale</button>
+        <button onclick="openTrackingModal(); toggleMobileMenu()" class="text-left py-1" data-i18n="navTrack">Theo dõi đơn</button>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <select onchange="changeLanguage(this.value)" id="lang-select-mobile" class="flex-1 bg-alabaster border border-line text-xs px-2.5 py-2">
+          <option value="vi">Tiếng Việt (VI)</option>
+          <option value="en">English (EN)</option>
+          <option value="zh">繁體中文</option>
+        </select>
+        <select onchange="changeCountry(this.value)" id="country-select-mobile" class="flex-1 bg-alabaster border border-line text-xs px-2.5 py-2"></select>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <section class="relative w-full h-[68vh] sm:h-[78vh] bg-alabaster overflow-hidden">
+    <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1800&q=85"
+         onerror="this.src='https://placehold.co/1600x900/FDFBFA/7A5D80?text=10.Oct+LOOKBOOK'"
+         alt="Lookbook Hero" class="w-full h-full object-cover object-center" />
+    <div class="absolute inset-0 bg-gradient-to-t from-[#231C24]/70 via-[#231C24]/20 to-transparent flex items-end justify-center pb-14 sm:pb-20 px-4 text-center">
+      <div class="max-w-2xl text-pure animate-fade">
+        <p class="text-[11px] sm:text-xs tracking-[0.35em] uppercase mb-3 text-blush" id="hero-subtitle">PRE-ORDER 7–10 DAYS • SPRING / SUMMER</p>
+        <h1 id="hero-title" class="font-serif text-4xl sm:text-6xl font-normal tracking-[0.06em] mb-6 leading-tight">Timeless Femininity</h1>
+        <button onclick="scrollToCatalog('all')" class="bg-ink text-pure hover:bg-pure hover:text-ink border border-ink px-8 py-3.5 text-[11px] font-semibold tracking-[0.22em] uppercase transition duration-300" data-i18n="heroBtn">
+          XEM BỘ SƯU TẬP
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CATALOG SECTION ==================== -->
+  <main id="catalog-section" class="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-8 py-12 sm:py-16">
+
+    <!-- Section Header + Filter Bar -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-line pb-6 mb-10">
+      <div>
+        <span class="inline-block text-[10px] font-medium uppercase tracking-[0.22em] text-muted border border-line bg-alabaster px-3 py-1 mb-3" id="preorder-strip">
+          PRE-ORDER 7–10 NGÀY
+        </span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-normal tracking-[0.04em] text-ink" data-i18n="catalogHeading">Bộ Sưu Tập Lookbook</h2>
+      </div>
+
+      <!-- Category Tabs -->
+      <div class="flex items-center gap-6 overflow-x-auto no-scrollbar text-xs uppercase tracking-[0.16em]">
+        <button data-cat="all" onclick="filterCategory('all')" class="cat-btn whitespace-nowrap pb-1.5 border-b-2 border-ink text-ink font-semibold transition" data-i18n="catAll">Tất cả</button>
+        <button data-cat="new" onclick="filterCategory('new')" class="cat-btn whitespace-nowrap pb-1.5 border-b-2 border-transparent text-muted hover:text-ink transition" data-i18n="navNew">Hàng mới</button>
+        <button data-cat="latest" onclick="filterCategory('latest')" class="cat-btn whitespace-nowrap pb-1.5 border-b-2 border-transparent text-muted hover:text-ink transition" data-i18n="navLatest">Mẫu mới</button>
+        <button data-cat="sale" onclick="filterCategory('sale')" class="cat-btn whitespace-nowrap pb-1.5 border-b-2 border-transparent text-muted hover:text-sale transition" data-i18n="navSale">Sale</button>
+      </div>
+    </div>
+
+    <!-- Search & Currency Info Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div class="text-xs text-muted flex items-center gap-2" id="shipping-info-line"></div>
+      <div class="relative w-full sm:w-64">
+        <i data-lucide="search" class="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-muted"></i>
+        <input type="text" id="search-input" oninput="renderProducts()" data-i18n-placeholder="searchPlaceholder" placeholder="Tìm kiếm thiết kế..."
+          class="w-full border border-line bg-alabaster/60 pl-9 pr-3 py-2 text-xs focus:outline-none focus:border-ink transition" />
+      </div>
+    </div>
+
+    <!-- Lookbook Product Grid (3-4 columns, 3:4 aspect ratio) -->
+    <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-10 sm:gap-y-12"></div>
+
+    <!-- Empty State -->
+    <div id="empty-products" class="hidden py-20 text-center border border-line bg-alabaster">
+      <p class="text-xs uppercase tracking-[0.2em] text-muted" data-i18n="noProducts">Không tìm thấy sản phẩm phù hợp.</p>
+    </div>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-alabaster border-t border-line py-12 px-4 sm:px-8 no-print">
+    <div class="max-w-[1400px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 text-xs text-body">
+      <div>
+        <span id="footer-shop-name" class="font-serif text-2xl tracking-[0.22em] text-ink block mb-2">10.Oct</span>
+        <p id="footer-shop-desc" class="text-muted leading-relaxed">Minimalist Pre-order Women's Fashion. Crafted with elegance & care.</p>
+      </div>
+      <div class="space-y-1.5">
+        <p class="uppercase tracking-[0.18em] font-semibold text-ink mb-2" data-i18n="footerContact">Liên hệ</p>
+        <p id="footer-address" class="text-muted"></p>
+        <p id="footer-phone" class="text-muted"></p>
+      </div>
+      <div class="space-y-1.5 md:text-right">
+        <p class="uppercase tracking-[0.18em] font-semibold text-ink mb-2" data-i18n="footerShipping">Giao hàng quốc tế</p>
+        <p class="text-muted">VN · TW · TH · SG · MY · ID · US</p>
+        <p class="text-muted mt-4">© 2027 <span id="footer-copy">10.Oct Boutique</span>. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: PRODUCT DETAIL ==================== -->
+  <div id="product-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-3 sm:p-6 no-print">
+    <div class="bg-pure max-w-4xl w-full max-h-[92vh] overflow-y-auto relative animate-fade border border-line">
+      <button onclick="closeProductModal()" class="absolute top-4 right-4 z-10 w-9 h-9 bg-pure/90 hover:bg-ink hover:text-pure border border-line flex items-center justify-center transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="grid grid-cols-1 md:grid-cols-2">
+        <!-- Product Image 3:4 -->
+        <div class="bg-alabaster aspect-[3/4] md:aspect-auto">
+          <img id="modal-img" src="" onerror="this.src='https://placehold.co/600x800/FAF9F7/111111?text=OLV'" alt="Product" class="w-full h-full object-cover" />
+        </div>
+
+        <!-- Product Options -->
+        <div class="p-6 sm:p-10 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap gap-2 mb-3" id="modal-badges"></div>
+            <h3 id="modal-name" class="font-serif text-2xl sm:text-3xl font-normal text-ink mb-3"></h3>
+
+            <div class="flex items-baseline gap-3 mb-6">
+              <span id="modal-price" class="text-lg sm:text-xl font-medium text-ink"></span>
+              <span id="modal-orig-price" class="text-sm text-muted line-through hidden"></span>
+            </div>
+
+            <div class="border-y border-line py-3.5 mb-6 text-xs text-muted flex items-center gap-2.5">
+              <i data-lucide="clock" class="w-4 h-4 text-ink stroke-[1.5] shrink-0"></i>
+              <span id="modal-preorder-note">Pre-order 7–10 ngày làm việc sau khi xác nhận đơn.</span>
+            </div>
+
+            <!-- Color Swatches -->
+            <div class="mb-6">
+              <div class="flex justify-between text-[11px] uppercase tracking-[0.15em] mb-2.5">
+                <span class="text-muted" data-i18n="labelColor">Màu sắc</span>
+                <span id="modal-color-label" class="font-semibold text-ink"></span>
+              </div>
+              <div id="modal-colors" class="flex flex-wrap gap-2.5"></div>
+            </div>
+
+            <!-- Size Selector -->
+            <div class="mb-6">
+              <div class="flex justify-between text-[11px] uppercase tracking-[0.15em] mb-2.5">
+                <span class="text-muted" data-i18n="labelSize">Kích cỡ</span>
+                <span id="modal-size-label" class="font-semibold text-ink"></span>
+              </div>
+              <div id="modal-sizes" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Quantity -->
+            <div class="mb-8">
+              <span class="text-[11px] uppercase tracking-[0.15em] text-muted block mb-2.5" data-i18n="labelQty">Số lượng</span>
+              <div class="inline-flex items-center border border-line">
+                <button onclick="changeModalQty(-1)" class="w-10 h-10 flex items-center justify-center hover:bg-alabaster transition">-</button>
+                <span id="modal-qty" class="w-12 text-center text-sm font-medium">1</span>
+                <button onclick="changeModalQty(1)" class="w-10 h-10 flex items-center justify-center hover:bg-alabaster transition">+</button>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="addToCartFromModal()" class="w-full bg-ink text-pure hover:bg-body py-4 text-xs font-semibold uppercase tracking-[0.2em] transition" data-i18n="addToCart">
+            THÊM VÀO GIỎ HÀNG
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SLIDE-OVER CART DRAWER ==================== -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 hidden justify-end bg-black/40 backdrop-blur-[2px] no-print">
+    <div class="bg-pure w-full max-w-md h-full flex flex-col border-l border-line animate-fade">
+      <div class="px-6 py-5 border-b border-line flex items-center justify-between">
+        <h3 class="font-serif text-xl tracking-[0.06em]" data-i18n="cartTitle">Giỏ Hàng</h3>
+        <button onclick="closeCartDrawer()" class="p-1 hover:opacity-60 transition">
+          <i data-lucide="x" class="w-5 h-5 stroke-[1.5]"></i>
+        </button>
+      </div>
+
+      <div id="cart-items-list" class="flex-1 overflow-y-auto px-6 py-5 space-y-5"></div>
+
+      <div id="cart-footer" class="hidden px-6 py-5 border-t border-line bg-alabaster space-y-4">
+        <div class="space-y-2 text-xs">
+          <div class="flex justify-between text-muted">
+            <span data-i18n="subtotal">Tạm tính</span>
+            <span id="cart-subtotal" class="text-ink font-medium">0</span>
+          </div>
+          <div class="flex justify-between text-muted">
+            <span data-i18n="shippingFee">Phí vận chuyển</span>
+            <span id="cart-shipping" class="text-ink font-medium">0</span>
+          </div>
+          <div class="flex justify-between text-sm font-semibold text-ink pt-2 border-t border-line">
+            <span data-i18n="total">Tổng cộng</span>
+            <span id="cart-total">0</span>
+          </div>
+        </div>
+        <button onclick="openCheckoutModal()" class="w-full bg-ink text-pure hover:bg-body py-3.5 text-xs font-semibold uppercase tracking-[0.2em] transition" data-i18n="proceedCheckout">
+          TIẾN HÀNH THANH TOÁN
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CHECKOUT ==================== -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-6 no-print">
+    <div class="bg-pure max-w-2xl w-full max-h-[92vh] overflow-y-auto border border-line animate-fade">
+      <div class="px-6 py-5 border-b border-line flex items-center justify-between sticky top-0 bg-pure z-10">
+        <h3 class="font-serif text-2xl tracking-[0.04em]" data-i18n="checkoutTitle">Thông Tin Thanh Toán</h3>
+        <button onclick="closeCheckoutModal()" class="p-1 hover:opacity-60"><i data-lucide="x" class="w-5 h-5 stroke-[1.5]"></i></button>
+      </div>
+
+      <form id="checkout-form" onsubmit="submitOrder(event)" class="p-6 sm:p-8 space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-1.5" data-i18n="labelName">Họ và tên *</label>
+            <input type="text" id="cust-name" required class="w-full border border-line px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="Nguyễn Thanh Mai" />
+          </div>
+          <div>
+            <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-1.5" data-i18n="labelPhone">Số điện thoại *</label>
+            <input type="tel" id="cust-phone" required class="w-full border border-line px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="0901234567" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-1.5">Email</label>
+            <input type="email" id="cust-email" class="w-full border border-line px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="email@example.com" />
+          </div>
+          <div>
+            <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-1.5" data-i18n="labelCountry">Quốc gia giao hàng *</label>
+            <select id="cust-country" onchange="changeCountry(this.value)" class="w-full border border-line bg-pure px-3 py-2.5 text-sm focus:outline-none focus:border-ink"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-1.5" data-i18n="labelAddress">Địa chỉ giao hàng chi tiết *</label>
+          <textarea id="cust-address" required rows="2" class="w-full border border-line px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="Số nhà, đường, phường/xã, quận/huyện, thành phố"></textarea>
+        </div>
+
+        <div>
+          <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-1.5" data-i18n="labelNote">Ghi chú đơn hàng</label>
+          <input type="text" id="cust-note" class="w-full border border-line px-3.5 py-2.5 text-sm focus:outline-none focus:border-ink" placeholder="Giao giờ hành chính..." />
+        </div>
+
+        <div>
+          <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-2.5" data-i18n="paymentMethod">Phương thức thanh toán</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <label class="flex items-center gap-2 border border-line p-3 cursor-pointer hover:border-ink">
+              <input type="radio" name="payment" value="bank" checked class="accent-black" />
+              <span data-i18n="payBank">Chuyển khoản</span>
+            </label>
+            <label class="flex items-center gap-2 border border-line p-3 cursor-pointer hover:border-ink">
+              <input type="radio" name="payment" value="cod" class="accent-black" />
+              <span data-i18n="payCod">COD</span>
+            </label>
+            <label class="flex items-center gap-2 border border-line p-3 cursor-pointer hover:border-ink">
+              <input type="radio" name="payment" value="card" class="accent-black" />
+              <span data-i18n="payCard">Thẻ / Ví quốc tế</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Summary Box -->
+        <div class="bg-alabaster border border-line p-4 space-y-1.5 text-xs">
+          <div class="flex justify-between text-muted">
+            <span data-i18n="subtotal">Tạm tính</span>
+            <span id="chk-subtotal" class="text-ink font-medium">0</span>
+          </div>
+          <div class="flex justify-between text-muted">
+            <span data-i18n="shippingFee">Phí vận chuyển</span>
+            <span id="chk-shipping" class="text-ink font-medium">0</span>
+          </div>
+          <div class="flex justify-between text-sm font-semibold text-ink pt-2 border-t border-line">
+            <span data-i18n="total">Tổng thanh toán</span>
+            <span id="chk-total">0</span>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full bg-ink text-pure hover:bg-body py-4 text-xs font-semibold uppercase tracking-[0.22em] transition" data-i18n="placeOrder">
+          XÁC NHẬN ĐẶT HÀNG & XUẤT BILL
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INVOICE / BILL ==================== -->
+  <div id="invoice-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6">
+    <div class="bg-pure max-w-2xl w-full max-h-[92vh] overflow-y-auto border border-line animate-fade">
+      <div class="flex items-center justify-between px-6 py-3.5 bg-alabaster border-b border-line no-print sticky top-0 z-10">
+        <button onclick="window.print()" class="bg-ink text-pure hover:bg-body text-xs font-medium uppercase tracking-[0.15em] px-4 py-2 flex items-center gap-2 transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span data-i18n="btnPrint">In / Lưu PDF</span>
+        </button>
+        <button onclick="closeInvoiceModal()" class="p-1 hover:opacity-60"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="invoice-print-area" class="p-6 sm:p-10"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ORDER TRACKING ==================== -->
+  <div id="tracking-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-sm p-3 sm:p-6 no-print">
+    <div class="bg-pure max-w-3xl w-full max-h-[90vh] overflow-y-auto border border-line animate-fade">
+      <div class="px-6 py-5 border-b border-line flex items-center justify-between sticky top-0 bg-pure z-10">
+        <h3 class="font-serif text-2xl tracking-[0.04em]" data-i18n="trackTitle">Theo Dõi Đơn Hàng</h3>
+        <button onclick="closeTrackingModal()" class="p-1 hover:opacity-60"><i data-lucide="x" class="w-5 h-5 stroke-[1.5]"></i></button>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input type="text" id="track-input" data-i18n-placeholder="trackPlaceholder" placeholder="Nhập mã đơn (VD: 10OCT-2027-0001) hoặc SĐT"
+            class="flex-1 border border-line px-4 py-3 text-sm focus:outline-none focus:border-ink" />
+          <button onclick="searchOrder()" class="bg-ink text-pure hover:bg-body px-7 py-3 text-xs font-semibold uppercase tracking-[0.2em] transition" data-i18n="trackBtn">
+            TRA CỨU
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+          <span data-i18n="trackSample">Đơn mẫu:</span>
+          <button onclick="quickTrack('10OCT-2027-0001')" class="border border-accent bg-blush/20 px-2.5 py-1 hover:border-ink font-mono text-ink transition">10OCT-2027-0001</button>
+          <button onclick="quickTrack('10OCT-2027-0002')" class="border border-accent bg-blush/20 px-2.5 py-1 hover:border-ink font-mono text-ink transition">10OCT-2027-0002</button>
+        </div>
+
+        <div id="track-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADMIN PANEL ==================== -->
+  <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-6 no-print">
+    <div class="bg-pure max-w-6xl w-full h-[92vh] flex flex-col border border-line animate-fade overflow-hidden">
+      <div class="px-6 py-4 bg-ink text-pure flex items-center justify-between">
+        <div>
+          <h2 class="font-serif text-xl tracking-[0.08em]" data-i18n="adminTitle">Quản Trị Cửa Hàng</h2>
+          <p class="text-[10px] tracking-[0.15em] text-pure/60 uppercase" data-i18n="adminSub">Tự động lưu localStorage & cập nhật trực tiếp</p>
+        </div>
+        <button onclick="closeAdminPanel()" class="p-1.5 hover:opacity-70"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- Admin Tabs -->
+      <div class="bg-alabaster border-b border-line px-4 flex gap-6 overflow-x-auto no-scrollbar text-xs uppercase tracking-[0.14em]">
+        <button onclick="switchAdminTab('shop')" id="adm-tab-btn-shop" class="adm-tab-btn py-3.5 border-b-2 border-ink text-ink font-semibold whitespace-nowrap" data-i18n="admTabShop">Thông tin Shop</button>
+        <button onclick="switchAdminTab('products')" id="adm-tab-btn-products" class="adm-tab-btn py-3.5 border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap" data-i18n="admTabProducts">Quản lý Sản phẩm</button>
+        <button onclick="switchAdminTab('orders')" id="adm-tab-btn-orders" class="adm-tab-btn py-3.5 border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap" data-i18n="admTabOrders">Quản lý Đơn hàng</button>
+      </div>
+
+      <!-- Admin Body -->
+      <div class="flex-1 overflow-y-auto p-5 sm:p-8 bg-alabaster/40">
+
+        <!-- Tab 1: Shop Info -->
+        <div id="adm-tab-shop" class="max-w-2xl mx-auto bg-pure border border-line p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row items-center gap-5 pb-5 border-b border-line">
+            <img id="adm-avatar-preview" src="" class="w-20 h-20 rounded-full object-cover border border-line" />
+            <div class="flex-1 w-full space-y-2">
+              <label class="text-[11px] uppercase tracking-[0.12em] font-semibold block">Đổi Avatar / Logo (Tải ảnh hoặc dán URL)</label>
+              <input type="file" accept="image/*" onchange="handleShopAvatarUpload(event)" class="text-xs w-full file:mr-3 file:py-1.5 file:px-3 file:border-0 file:bg-ink file:text-pure file:text-[11px] cursor-pointer" />
+              <input type="text" id="adm-shop-avatar" oninput="document.getElementById('adm-avatar-preview').src = this.value" class="w-full border border-line px-3 py-2 text-xs focus:outline-none focus:border-ink" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-1">Tên Shop</label>
+              <input type="text" id="adm-shop-name" class="w-full border border-line px-3.5 py-2 text-sm focus:outline-none focus:border-ink" />
+            </div>
+            <div>
+              <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-1">Slogan</label>
+              <input type="text" id="adm-shop-slogan" class="w-full border border-line px-3.5 py-2 text-sm focus:outline-none focus:border-ink" />
+            </div>
+            <div>
+              <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-1">Số điện thoại</label>
+              <input type="text" id="adm-shop-phone" class="w-full border border-line px-3.5 py-2 text-sm focus:outline-none focus:border-ink" />
+            </div>
+            <div>
+              <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-1">Email</label>
+              <input type="email" id="adm-shop-email" class="w-full border border-line px-3.5 py-2 text-sm focus:outline-none focus:border-ink" />
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[11px] uppercase tracking-[0.12em] text-muted block mb-1">Địa chỉ cửa hàng</label>
+            <input type="text" id="adm-shop-address" class="w-full border border-line px-3.5 py-2 text-sm focus:outline-none focus:border-ink" />
+          </div>
+
+          <button onclick="saveShopInfo()" class="bg-ink text-pure hover:bg-body px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] transition">
+            LƯU THÔNG TIN SHOP
+          </button>
+        </div>
+
+        <!-- Tab 2: Product Management -->
+        <div id="adm-tab-products" class="hidden space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <input type="text" id="adm-prod-search" oninput="renderAdminProducts()" placeholder="Tìm sản phẩm..." class="w-full sm:w-72 bg-pure border border-line px-3.5 py-2 text-xs focus:outline-none focus:border-ink" />
+            <button onclick="openProductEditor(null)" class="bg-ink text-pure hover:bg-body px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.15em] transition">
+              + Thêm sản phẩm mới
+            </button>
+          </div>
+
+          <!-- Editor -->
+          <div id="adm-prod-editor" class="hidden bg-pure border border-ink p-6 space-y-4">
+            <div class="flex justify-between items-center border-b border-line pb-3">
+              <h4 id="editor-heading" class="font-serif text-xl">Thêm sản phẩm mới</h4>
+              <button onclick="closeProductEditor()" class="text-muted hover:text-ink"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <input type="hidden" id="edit-id" />
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="md:col-span-2">
+                <label class="text-[11px] uppercase tracking-[0.1em] text-muted block mb-1">Tên sản phẩm *</label>
+                <input type="text" id="edit-name" class="w-full border border-line px-3 py-2 text-sm focus:outline-none focus:border-ink" />
+              </div>
+              <div>
+                <label class="text-[11px] uppercase tracking-[0.1em] text-muted block mb-1">Danh mục *</label>
+                <select id="edit-cat" class="w-full border border-line bg-pure px-3 py-2 text-sm focus:outline-none focus:border-ink">
+                  <option value="new">Hàng mới (New In)</option>
+                  <option value="latest">Mẫu mới (New Arrivals)</option>
+                  <option value="sale">Sale</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[11px] uppercase tracking-[0.1em] text-muted block mb-1">Giá bán (VND) *</label>
+                <input type="number" id="edit-price" class="w-full border border-line px-3 py-2 text-sm focus:outline-none focus:border-ink" />
+              </div>
+              <div>
+                <label class="text-[11px] uppercase tracking-[0.1em] text-muted block mb-1">Giá gốc (VND - nếu Sale)</label>
+                <input type="number" id="edit-orig" class="w-full border border-line px-3 py-2 text-sm focus:outline-none focus:border-ink" />
+              </div>
+              <div>
+                <label class="text-[11px] uppercase tracking-[0.1em] text-muted block mb-1">Sizes (cách nhau dấu phẩy)</label>
+                <input type="text" id="edit-sizes" value="S, M, L, XL" class="w-full border border-line px-3 py-2 text-sm focus:outline-none focus:border-ink" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-alabaster border border-line p-4">
+              <div class="space-y-2">
+                <label class="text-[11px] uppercase font-semibold block">Hình ảnh (Tải lên hoặc URL)</label>
+                <input type="file" accept="image/*" onchange="handleProductImageUpload(event)" class="text-xs w-full file:mr-2 file:py-1 file:px-2.5 file:border-0 file:bg-ink file:text-pure file:text-[11px] cursor-pointer" />
+                <input type="text" id="edit-img" oninput="document.getElementById('edit-img-preview').src = this.value" placeholder="https://..." class="w-full border border-line bg-pure px-3 py-1.5 text-xs focus:outline-none focus:border-ink" />
+              </div>
+              <div class="flex justify-center">
+                <img id="edit-img-preview" src="https://placehold.co/120x160/FAF9F7/111111?text=Preview" class="w-20 h-28 object-cover border border-line" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="text-[11px] uppercase font-semibold block">Màu sắc (Tên màu + Mã Hex)</label>
+              <div id="edit-colors-list" class="flex flex-wrap gap-2"></div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input type="color" id="new-c-hex" value="#D8C7B2" class="w-9 h-9 border border-line p-0.5 bg-pure cursor-pointer" />
+                <input type="text" id="new-c-name" placeholder="Tên màu (VD: Kem Ivory)" class="border border-line px-3 py-1.5 text-xs focus:outline-none focus:border-ink" />
+                <button type="button" onclick="addEditorColor()" class="border border-ink px-3 py-1.5 text-xs font-medium hover:bg-ink hover:text-pure transition">+ Thêm màu</button>
+              </div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button onclick="closeProductEditor()" class="border border-line px-4 py-2 text-xs uppercase tracking-wider">Hủy</button>
+              <button onclick="saveProduct()" class="bg-ink text-pure px-6 py-2 text-xs uppercase tracking-wider font-semibold">Lưu sản phẩm</button>
+            </div>
+          </div>
+
+          <div id="adm-prod-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Tab 3: Order Management -->
+        <div id="adm-tab-orders" class="hidden space-y-4">
+          <div id="adm-orders-list" class="space-y-3"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-6 right-6 z-[70] hidden bg-ink text-pure text-xs tracking-[0.08em] px-5 py-3 shadow-lg animate-fade no-print"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // 1. MULTI-LANGUAGE DICTIONARY (VI / EN / 繁中)
+    const i18n = {
+      vi: {
+        navNew: 'Hàng mới',
+        navLatest: 'Mẫu mới',
+        navSale: 'Sale',
+        navTrack: 'Theo dõi đơn',
+        adminBtn: 'Quản trị',
+        catAll: 'Tất cả',
+        heroBtn: 'XEM BỘ SƯU TẬP',
+        catalogHeading: 'Bộ Sưu Tập Lookbook',
+        searchPlaceholder: 'Tìm kiếm thiết kế...',
+        noProducts: 'Không tìm thấy sản phẩm phù hợp.',
+        quickView: 'XEM NHANH',
+        labelColor: 'Màu sắc',
+        labelSize: 'Kích cỡ',
+        labelQty: 'Số lượng',
+        addToCart: 'THÊM VÀO GIỎ HÀNG',
+        addedToast: 'Đã thêm sản phẩm vào giỏ hàng.',
+        cartTitle: 'Giỏ Hàng',
+        cartEmpty: 'Giỏ hàng của bạn đang trống.',
+        subtotal: 'Tạm tính',
+        shippingFee: 'Phí vận chuyển',
+        total: 'Tổng cộng',
+        proceedCheckout: 'TIẾN HÀNH THANH TOÁN',
+        checkoutTitle: 'Thông Tin Thanh Toán',
+        labelName: 'Họ và tên *',
+        labelPhone: 'Số điện thoại *',
+        labelCountry: 'Quốc gia giao hàng *',
+        labelAddress: 'Địa chỉ giao hàng chi tiết *',
+        labelNote: 'Ghi chú đơn hàng',
+        paymentMethod: 'Phương thức thanh toán',
+        payBank: 'Chuyển khoản',
+        payCod: 'COD',
+        payCard: 'Thẻ / Ví quốc tế',
+        placeOrder: 'XÁC NHẬN ĐẶT HÀNG & XUẤT BILL',
+        btnPrint: 'In / Lưu PDF',
+        trackTitle: 'Theo Dõi Đơn Hàng',
+        trackPlaceholder: 'Nhập mã đơn (VD: 10OCT-2027-0001) hoặc SĐT',
+        trackBtn: 'TRA CỨU',
+        trackSample: 'Đơn mẫu:',
+        trackNotFound: 'Không tìm thấy đơn hàng với thông tin vừa nhập.',
+        viewBill: 'Xem hóa đơn',
+        footerContact: 'Liên hệ',
+        footerShipping: 'Giao hàng quốc tế',
+        adminTitle: 'Quản Trị Cửa Hàng',
+        adminSub: 'Tự động lưu localStorage & cập nhật trực tiếp',
+        admTabShop: 'Thông tin Shop',
+        admTabProducts: 'Quản lý Sản phẩm',
+        admTabOrders: 'Quản lý Đơn hàng',
+        statusSteps: [
+          '1. Đã tiếp nhận',
+          '2. Đang đặt hàng / Pre-order',
+          '3. Đang chuẩn bị hàng',
+          '4. Đang vận chuyển',
+          '5. Đã giao thành công'
+        ]
+      },
+      en: {
+        navNew: 'New In',
+        navLatest: 'New Arrivals',
+        navSale: 'Sale',
+        navTrack: 'Track Order',
+        adminBtn: 'Admin',
+        catAll: 'All',
+        heroBtn: 'SHOP NOW',
+        catalogHeading: 'Lookbook Collection',
+        searchPlaceholder: 'Search designs...',
+        noProducts: 'No matching products found.',
+        quickView: 'QUICK VIEW',
+        labelColor: 'Color',
+        labelSize: 'Size',
+        labelQty: 'Quantity',
+        addToCart: 'ADD TO CART',
+        addedToast: 'Added to your shopping bag.',
+        cartTitle: 'Shopping Bag',
+        cartEmpty: 'Your bag is currently empty.',
+        subtotal: 'Subtotal',
+        shippingFee: 'Shipping Fee',
+        total: 'Total',
+        proceedCheckout: 'PROCEED TO CHECKOUT',
+        checkoutTitle: 'Checkout Details',
+        labelName: 'Full Name *',
+        labelPhone: 'Phone Number *',
+        labelCountry: 'Destination Country *',
+        labelAddress: 'Full Delivery Address *',
+        labelNote: 'Order Note',
+        paymentMethod: 'Payment Method',
+        payBank: 'Bank Transfer',
+        payCod: 'Cash on Delivery',
+        payCard: 'Card / E-Wallet',
+        placeOrder: 'PLACE ORDER & GENERATE BILL',
+        btnPrint: 'Print / Save PDF',
+        trackTitle: 'Order Tracking',
+        trackPlaceholder: 'Enter Order ID (e.g. 10OCT-2027-0001) or Phone',
+        trackBtn: 'TRACK',
+        trackSample: 'Sample IDs:',
+        trackNotFound: 'No order found with the provided details.',
+        viewBill: 'View Invoice',
+        footerContact: 'Contact',
+        footerShipping: 'International Shipping',
+        adminTitle: 'Store Admin Panel',
+        adminSub: 'Auto-saved to localStorage & live updated',
+        admTabShop: 'Shop Info',
+        admTabProducts: 'Products',
+        admTabOrders: 'Orders',
+        statusSteps: [
+          '1. Order Received',
+          '2. Pre-ordering',
+          '3. Preparing Order',
+          '4. In Transit',
+          '5. Delivered'
+        ]
+      },
+      zh: {
+        navNew: '新品上市',
+        navLatest: '最新款式',
+        navSale: '特價優惠',
+        navTrack: '訂單追蹤',
+        adminBtn: '管理後台',
+        catAll: '全部',
+        heroBtn: '立即選購',
+        catalogHeading: '形象畫冊系列',
+        searchPlaceholder: '搜尋設計款式...',
+        noProducts: '找不到符合條件的商品。',
+        quickView: '快速瀏覽',
+        labelColor: '顏色',
+        labelSize: '尺寸',
+        labelQty: '數量',
+        addToCart: '加入購物車',
+        addedToast: '已加入購物車。',
+        cartTitle: '購物車',
+        cartEmpty: '您的購物車目前是空的。',
+        subtotal: '商品小計',
+        shippingFee: '運費',
+        total: '總計',
+        proceedCheckout: '前往結帳',
+        checkoutTitle: '結帳資訊',
+        labelName: '收件人姓名 *',
+        labelPhone: '聯絡電話 *',
+        labelCountry: '配送國家 *',
+        labelAddress: '詳細收件地址 *',
+        labelNote: '訂單備註',
+        paymentMethod: '付款方式',
+        payBank: '銀行轉帳',
+        payCod: '貨到付款',
+        payCard: '信用卡 / 電子錢包',
+        placeOrder: '確認下單並產生帳單',
+        btnPrint: '列印 / 儲存 PDF',
+        trackTitle: '訂單進度追蹤',
+        trackPlaceholder: '輸入訂單編號（如 10OCT-2027-0001）或電話',
+        trackBtn: '查詢',
+        trackSample: '範例編號：',
+        trackNotFound: '查無此訂單資訊。',
+        viewBill: '查看帳單',
+        footerContact: '聯絡我們',
+        footerShipping: '國際配送',
+        adminTitle: '商店管理後台',
+        adminSub: '自動儲存並即時同步至前台',
+        admTabShop: '商店資訊',
+        admTabProducts: '商品管理',
+        admTabOrders: '訂單管理',
+        statusSteps: [
+          '1. 已接收訂單',
+          '2. 預購訂購中',
+          '3. 備貨檢查中',
+          '4. 運送配送中',
+          '5. 已成功送達'
+        ]
+      }
+    };
+
+    // 2. COUNTRIES & RATES
+    const countries = {
+      VN: { code: 'VN', flag: '🇻🇳', name: { vi: 'Việt Nam', en: 'Vietnam', zh: '越南' }, currency: 'VND', symbol: '₫', rate: 1, decimals: 0, shippingFee: 30000 },
+      TW: { code: 'TW', flag: '🇹🇼', name: { vi: 'Đài Loan', en: 'Taiwan', zh: '台灣' }, currency: 'TWD', symbol: 'NT$', rate: 0.0013, decimals: 0, shippingFee: 120 },
+      TH: { code: 'TH', flag: '🇹🇭', name: { vi: 'Thái Lan', en: 'Thailand', zh: '泰國' }, currency: 'THB', symbol: '฿', rate: 0.0014, decimals: 0, shippingFee: 100 },
+      SG: { code: 'SG', flag: '🇸🇬', name: { vi: 'Singapore', en: 'Singapore', zh: '新加坡' }, currency: 'SGD', symbol: 'S$', rate: 0.000053, decimals: 2, shippingFee: 12 },
+      MY: { code: 'MY', flag: '🇲🇾', name: { vi: 'Malaysia', en: 'Malaysia', zh: '馬來西亞' }, currency: 'MYR', symbol: 'RM', rate: 0.00018, decimals: 2, shippingFee: 18 },
+      ID: { code: 'ID', flag: '🇮🇩', name: { vi: 'Indonesia', en: 'Indonesia', zh: '印尼' }, currency: 'IDR', symbol: 'Rp', rate: 0.63, decimals: 0, shippingFee: 55000 },
+      US: { code: 'US', flag: '🇺🇸', name: { vi: 'Mỹ', en: 'United States', zh: '美國' }, currency: 'USD', symbol: '$', rate: 0.00004, decimals: 2, shippingFee: 18 }
+    };
+
+    // 3. DEFAULT DATA (8 10.Oct Women's Fashion Products)
+    const DEFAULT_SHOP = {
+      name: '10.Oct',
+      slogan: 'Boutique',
+      avatar: 'https://placehold.co/80x80/7A5D80/FEEB9C?text=10.O',
+      phone: '0901 234 567',
+      email: 'hello@10oct.vn',
+      address: '123 Đồng Khởi, Q.1, TP. Hồ Chí Minh'
+    };
+
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'OLV01',
+        category: 'new',
+        name: 'Đầm Lụa Satin Cổ Đổ Dáng Dài',
+        priceVND: 1250000,
+        originalPriceVND: null,
+        image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=80',
+        colors: [{ hex: '#F3ECE4', name: 'Kem Ivory' }, { hex: '#111111', name: 'Đen' }],
+        sizes: ['S', 'M', 'L']
+      },
+      {
+        id: 'OLV02',
+        category: 'latest',
+        name: 'Đầm Linen Cổ Vuông Tay Phồng',
+        priceVND: 980000,
+        originalPriceVND: null,
+        image: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=800&q=80',
+        colors: [{ hex: '#E8E0D5', name: 'Be Linen' }, { hex: '#8C7A6B', name: 'Nâu Cát' }],
+        sizes: ['S', 'M', 'L', 'XL']
+      },
+      {
+        id: 'OLV03',
+        category: 'new',
+        name: 'Áo Sơ Mi Kiểu Tơ Tằm Thanh Lịch',
+        priceVND: 690000,
+        originalPriceVND: null,
+        image: 'https://images.unsplash.com/photo-1598554747436-c9293d6a588f?auto=format&fit=crop&w=800&q=80',
+        colors: [{ hex: '#FFFFFF', name: 'Trắng' }, { hex: '#D8C7B2', name: 'Champagne' }],
+        sizes: ['S', 'M', 'L']
+      },
+      {
+        id: 'OLV04',
+        category: 'sale',
+        name: 'Áo Khoác Blazer Tối Giản Dáng Suông',
+        priceVND: 1190000,
+        originalPriceVND: 1650000,
+        image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80',
+        colors: [{ hex: '#111111', name: 'Đen' }, { hex: '#EAE3D9', name: 'Kem Nhạt' }],
+        sizes: ['S', 'M', 'L', 'XL']
+      },
+      {
+        id: 'OLV05',
+        category: 'latest',
+        name: 'Chân Váy Xếp Ly Lụa Dáng Midi',
+        priceVND: 750000,
+        originalPriceVND: null,
+        image: 'https://images.unsplash.com/photo-1583496661160-fb5886a0aaaa?auto=format&fit=crop&w=800&q=80',
+        colors: [{ hex: '#CFC5B8', name: 'Xám Be' }, { hex: '#1C1917', name: 'Đen' }],
+        sizes: ['S', 'M', 'L']
+      },
+      {
+        id: 'OLV06',
+        category: 'new',
+        name: 'Set Đồ Công Sở Vest & Quần Ống Suông',
+        priceVND: 1680000,
+        originalPriceVND: null,
+        image: 'https://images.unsplash.com/photo-1585487000160-6ebcfceb0d03?auto=format&fit=crop&w=800&q=80',
+        colors: [{ hex: '#B69260', name: 'Camel' }, { hex: '#2B2825', name: 'Than Đen' }],
+        sizes: ['S', 'M', 'L', 'XL']
+      },
+      {
+        id: 'OLV07',
+        category: 'sale',
+        name: 'Quần Tây Cạp Cao Ống Rộng',
+        priceVND: 650000,
+        originalPriceVND: 890000,
+        image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=800&q=80',
+        colors: [{ hex: '#111111', name: 'Đen' }, { hex: '#CBB8A0', name: 'Be Nâu' }],
+        sizes: ['S', 'M', 'L', 'XL']
+      },
+      {
+        id: 'OLV08',
+        category: 'latest',
+        name: 'Áo Len Cardigan Mỏng Cổ V Minimal',
+        priceVND: 620000,
+        originalPriceVND: null,
+        image: 'https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=800&q=80',
+        colors: [{ hex: '#EFEAE2', name: 'Kem Sữa' }, { hex: '#77736E', name: 'Xám Taupe' }],
+        sizes: ['S', 'M', 'L', 'Freesize']
+      }
+    ];
+
+    const DEFAULT_ORDERS = [
+      {
+        id: '10OCT-2027-0001',
+        date: '01/01/2027',
+        country: 'VN',
+        customer: { name: 'Lê Ngọc Anh', phone: '0901234567', email: 'ngocanh@example.com', address: '88 Nguyễn Huệ, Q.1, TP. HCM', note: '' },
+        payment: 'bank',
+        statusStep: 1,
+        items: [{ name: 'Đầm Lụa Satin Cổ Đổ Dáng Dài', color: 'Kem Ivory', size: 'M', qty: 1, priceVND: 1250000 }],
+        subtotalVND: 1250000,
+        shippingFeeLocal: 30000
+      },
+      {
+        id: '10OCT-2027-0002',
+        date: '30/12/2026',
+        country: 'TW',
+        customer: { name: 'Chen Yu-Ting', phone: '0912345678', email: 'chen@example.com', address: 'No. 18, Zhongshan Rd, Taipei, Taiwan', note: '' },
+        payment: 'card',
+        statusStep: 3,
+        items: [{ name: 'Áo Khoác Blazer Tối Giản Dáng Suông', color: 'Đen', size: 'S', qty: 1, priceVND: 1190000 }],
+        subtotalVND: 1190000,
+        shippingFeeLocal: 120
+      }
+    ];
+
+    // 4. STATE
+    let state = {
+      lang: localStorage.getItem('10oct_lang') || 'vi',
+      country: localStorage.getItem('10oct_country') || 'VN',
+      category: 'all',
+      shop: JSON.parse(localStorage.getItem('10oct_shop')) || structuredClone(DEFAULT_SHOP),
+      products: JSON.parse(localStorage.getItem('10oct_products')) || structuredClone(DEFAULT_PRODUCTS),
+      orders: JSON.parse(localStorage.getItem('10oct_orders')) || structuredClone(DEFAULT_ORDERS),
+      cart: JSON.parse(localStorage.getItem('10oct_cart')) || [],
+      activeProduct: null,
+      modalColor: null,
+      modalSize: null,
+      modalQty: 1,
+      editorColors: []
+    };
+
+    function saveData() {
+      localStorage.setItem('10oct_lang', state.lang);
+      localStorage.setItem('10oct_country', state.country);
+      localStorage.setItem('10oct_shop', JSON.stringify(state.shop));
+      localStorage.setItem('10oct_products', JSON.stringify(state.products));
+      localStorage.setItem('10oct_orders', JSON.stringify(state.orders));
+      localStorage.setItem('10oct_cart', JSON.stringify(state.cart));
+    }
+
+    // 5. CURRENCY HELPERS
+    function convertPrice(vnd, code = state.country) {
+      return vnd * (countries[code] || countries.VN).rate;
+    }
+    function formatLocal(amt, code = state.country) {
+      const c = countries[code] || countries.VN;
+      const num = c.decimals === 0 ? Math.round(amt) : Number(amt.toFixed(c.decimals));
+      const str = num.toLocaleString('en-US', { minimumFractionDigits: c.decimals, maximumFractionDigits: c.decimals });
+      return c.currency === 'VND' ? `${str}₫` : `${c.symbol}${str}`;
+    }
+    function formatFromVND(vnd, code = state.country) {
+      return formatLocal(convertPrice(vnd, code), code);
+    }
+
+    // 6. TRANSLATION & SYNC
+    function populateCountrySelects() {
+      const html = Object.values(countries).map(c =>
+        `<option value="${c.code}" ${c.code === state.country ? 'selected' : ''}>${c.flag} ${c.name[state.lang]} (${c.currency})</option>`
+      ).join('');
+      document.getElementById('country-select').innerHTML = html;
+      document.getElementById('country-select-mobile').innerHTML = html;
+      document.getElementById('cust-country').innerHTML = html;
+    }
+
+    function applyShopInfo() {
+      const s = state.shop;
+      document.getElementById('shop-avatar-img').src = s.avatar;
+      document.getElementById('shop-name-header').textContent = s.name;
+      document.getElementById('shop-slogan-header').textContent = s.slogan;
+      document.getElementById('footer-shop-name').textContent = s.name;
+      document.getElementById('footer-copy').textContent = `${s.name} ${s.slogan}`;
+      document.getElementById('footer-address').textContent = s.address;
+      document.getElementById('footer-phone').textContent = `${s.phone} · ${s.email}`;
+    }
+
+    function applyTranslations() {
+      const t = i18n[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (t[k]) el.textContent = t[k];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const k = el.getAttribute('data-i18n-placeholder');
+        if (t[k]) el.placeholder = t[k];
+      });
+      const c = countries[state.country];
+      document.getElementById('shipping-info-line').textContent = `${c.flag} ${c.name[state.lang]} (${c.currency}) — ${t.shippingFee}: ${formatLocal(c.shippingFee, c.code)}`;
+      populateCountrySelects();
+      renderProducts();
+      renderCart();
+      lucide.createIcons();
+    }
+
+    function changeLanguage(lang) {
+      state.lang = lang;
+      document.getElementById('lang-select').value = lang;
+      document.getElementById('lang-select-mobile').value = lang;
+      saveData();
+      applyTranslations();
+    }
+
+    function changeCountry(code) {
+      state.country = code;
+      saveData();
+      applyTranslations();
+      updateCheckoutSummary();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function scrollToCatalog(cat) {
+      filterCategory(cat);
+      document.getElementById('catalog-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    // 7. PRODUCTS LOOKBOOK GRID
+    function filterCategory(cat) {
+      state.category = cat;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        const active = btn.dataset.cat === cat;
+        btn.className = active
+          ? 'cat-btn whitespace-nowrap pb-1.5 border-b-2 border-ink text-ink font-semibold transition'
+          : 'cat-btn whitespace-nowrap pb-1.5 border-b-2 border-transparent text-muted hover:text-ink transition';
+      });
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const t = i18n[state.lang];
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const filtered = state.products.filter(p => (state.category === 'all' || p.category === state.category) && p.name.toLowerCase().includes(q));
+      const grid = document.getElementById('product-grid');
+      const empty = document.getElementById('empty-products');
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(p => {
+        const badge = p.category === 'sale'
+          ? `<span class="bg-ink text-pure text-[9px] font-semibold tracking-[0.16em] px-2 py-0.5 uppercase">SALE</span>`
+          : p.category === 'new'
+          ? `<span class="bg-blush text-darktext text-[9px] font-semibold tracking-[0.16em] px-2 py-0.5 uppercase">NEW</span>`
+          : '';
+        return `
+          <div onclick="openProductModal('${p.id}')" class="group cursor-pointer flex flex-col">
+            <div class="relative aspect-[3/4] bg-alabaster overflow-hidden mb-3 border border-line/60 group-hover:border-accent transition">
+              <img src="${p.image}" onerror="this.src='https://placehold.co/600x800/FDFBFA/7A5D80?text=10.Oct'" alt="${p.name}"
+                   class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-700" />
+              <div class="absolute top-2.5 left-2.5 flex flex-col gap-1 items-start">
+                ${badge}
+                <span class="bg-pure/95 text-ink border border-accent/50 text-[8px] font-medium tracking-[0.14em] px-2 py-0.5 uppercase">PRE-ORDER 7-10 DAYS</span>
+              </div>
+              <div class="absolute inset-x-0 bottom-0 p-3 translate-y-full group-hover:translate-y-0 transition duration-300">
+                <span class="block w-full bg-pure/95 text-ink text-center text-[10px] font-semibold uppercase tracking-[0.2em] py-2.5 border border-accent">
+                  ${t.quickView}
+                </span>
+              </div>
+            </div>
+            <h3 class="text-xs sm:text-[13px] text-darktext font-normal mb-1 truncate">${p.name}</h3>
+            <div class="flex items-center gap-2 text-xs mb-2">
+              <span class="font-semibold ${p.originalPriceVND ? 'text-ink' : 'text-darktext'}">${formatFromVND(p.priceVND)}</span>
+              ${p.originalPriceVND ? `<span class="text-muted line-through text-[11px]">${formatFromVND(p.originalPriceVND)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${(p.colors || []).map(c => `<span class="w-3 h-3 rounded-full border border-accent" style="background:${c.hex}" title="${c.name}"></span>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 8. PRODUCT MODAL
+    function openProductModal(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      state.activeProduct = p;
+      state.modalColor = (p.colors && p.colors[0]) || { hex: '#111111', name: 'Mặc định' };
+      state.modalSize = (p.sizes && p.sizes[0]) || 'Freesize';
+      state.modalQty = 1;
+
+      document.getElementById('modal-img').src = p.image;
+      document.getElementById('modal-name').textContent = p.name;
+      document.getElementById('modal-price').textContent = formatFromVND(p.priceVND);
+      const orig = document.getElementById('modal-orig-price');
+      if (p.originalPriceVND) {
+        orig.textContent = formatFromVND(p.originalPriceVND);
+        orig.classList.remove('hidden');
+      } else {
+        orig.classList.add('hidden');
+      }
+      document.getElementById('modal-badges').innerHTML = `<span class="bg-alabaster border border-line text-[9px] uppercase tracking-[0.16em] px-2.5 py-1">PRE-ORDER 7-10 DAYS</span>`;
+      document.getElementById('modal-qty').textContent = 1;
+      renderModalOptions();
+
+      const m = document.getElementById('product-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function renderModalOptions() {
+      const p = state.activeProduct;
+      document.getElementById('modal-color-label').textContent = state.modalColor.name;
+      document.getElementById('modal-size-label').textContent = state.modalSize;
+
+      document.getElementById('modal-colors').innerHTML = (p.colors || []).map((c, idx) => `
+        <button onclick="state.modalColor=state.activeProduct.colors[${idx}]; renderModalOptions()"
+          class="w-7 h-7 rounded-full border transition ${c.name === state.modalColor.name ? 'ring-1 ring-ink ring-offset-2 border-ink' : 'border-neutral-300'}"
+          style="background:${c.hex}" title="${c.name}"></button>
+      `).join('');
+
+      document.getElementById('modal-sizes').innerHTML = (p.sizes || []).map(sz => `
+        <button onclick="state.modalSize='${sz}'; renderModalOptions()"
+          class="px-4 py-2 text-xs border transition ${sz === state.modalSize ? 'bg-ink text-pure border-ink' : 'bg-pure text-ink border-line hover:border-ink'}">${sz}</button>
+      `).join('');
+    }
+
+    function changeModalQty(d) {
+      state.modalQty = Math.max(1, state.modalQty + d);
+      document.getElementById('modal-qty').textContent = state.modalQty;
+    }
+
+    function closeProductModal() {
+      const m = document.getElementById('product-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function addToCartFromModal() {
+      const p = state.activeProduct;
+      const key = `${p.id}_${state.modalColor.name}_${state.modalSize}`;
+      const existing = state.cart.find(x => x.key === key);
+      if (existing) existing.qty += state.modalQty;
+      else state.cart.push({ key, id: p.id, name: p.name, image: p.image, color: state.modalColor.name, size: state.modalSize, qty: state.modalQty, priceVND: p.priceVND });
+      saveData();
+      renderCart();
+      closeProductModal();
+      showToast(i18n[state.lang].addedToast);
+    }
+
+    // 9. CART DRAWER
+    function openCartDrawer() {
+      const d = document.getElementById('cart-drawer');
+      d.classList.remove('hidden');
+      d.classList.add('flex');
+      renderCart();
+      lucide.createIcons();
+    }
+    function closeCartDrawer() {
+      const d = document.getElementById('cart-drawer');
+      d.classList.add('hidden');
+      d.classList.remove('flex');
+    }
+
+    function updateCartQty(idx, d) {
+      state.cart[idx].qty += d;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveData();
+      renderCart();
+    }
+
+    function renderCart() {
+      const t = i18n[state.lang];
+      const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cart-badge').textContent = totalQty;
+
+      const list = document.getElementById('cart-items-list');
+      const footer = document.getElementById('cart-footer');
+      if (!state.cart.length) {
+        list.innerHTML = `<p class="text-center text-xs text-muted py-12">${t.cartEmpty}</p>`;
+        footer.classList.add('hidden');
+        return;
+      }
+      footer.classList.remove('hidden');
+
+      list.innerHTML = state.cart.map((it, idx) => `
+        <div class="flex gap-4 pb-4 border-b border-line">
+          <img src="${it.image}" class="w-16 h-20 object-cover bg-alabaster shrink-0" />
+          <div class="flex-1 min-w-0 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between gap-2">
+                <h4 class="text-xs font-medium text-ink truncate">${it.name}</h4>
+                <button onclick="state.cart.splice(${idx},1); saveData(); renderCart();" class="text-muted hover:text-ink text-xs">×</button>
+              </div>
+              <p class="text-[11px] text-muted mt-0.5">${it.color} / ${it.size}</p>
+            </div>
+            <div class="flex items-center justify-between mt-2">
+              <div class="inline-flex items-center border border-line text-xs">
+                <button onclick="updateCartQty(${idx},-1)" class="w-6 h-6 hover:bg-alabaster">-</button>
+                <span class="px-2">${it.qty}</span>
+                <button onclick="updateCartQty(${idx},1)" class="w-6 h-6 hover:bg-alabaster">+</button>
+              </div>
+              <span class="text-xs font-medium">${formatFromVND(it.priceVND * it.qty)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      const subVND = state.cart.reduce((s, i) => s + i.priceVND * i.qty, 0);
+      const subLocal = convertPrice(subVND);
+      const shipLocal = countries[state.country].shippingFee;
+      document.getElementById('cart-subtotal').textContent = formatLocal(subLocal);
+      document.getElementById('cart-shipping').textContent = formatLocal(shipLocal);
+      document.getElementById('cart-total').textContent = formatLocal(subLocal + shipLocal);
+    }
+
+    // 10. CHECKOUT MODAL
+    function openCheckoutModal() {
+      closeCartDrawer();
+      updateCheckoutSummary();
+      const m = document.getElementById('checkout-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeCheckoutModal() {
+      const m = document.getElementById('checkout-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function updateCheckoutSummary() {
+      const subVND = state.cart.reduce((s, i) => s + i.priceVND * i.qty, 0);
+      const subLocal = convertPrice(subVND);
+      const shipLocal = countries[state.country].shippingFee;
+      document.getElementById('chk-subtotal').textContent = formatLocal(subLocal);
+      document.getElementById('chk-shipping').textContent = formatLocal(shipLocal);
+      document.getElementById('chk-total').textContent = formatLocal(subLocal + shipLocal);
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (!state.cart.length) return;
+      const now = new Date();
+      const dateStr = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+      const orderId = `10OCT-2027-${Math.floor(1000 + Math.random() * 9000)}`;
+      const subtotalVND = state.cart.reduce((s, i) => s + i.priceVND * i.qty, 0);
+
+      const newOrder = {
+        id: orderId,
+        date: dateStr,
+        country: state.country,
+        customer: {
+          name: document.getElementById('cust-name').value.trim(),
+          phone: document.getElementById('cust-phone').value.trim(),
+          email: document.getElementById('cust-email').value.trim(),
+          address: document.getElementById('cust-address').value.trim(),
+          note: document.getElementById('cust-note').value.trim()
+        },
+        payment: document.querySelector('input[name="payment"]:checked').value,
+        statusStep: 0,
+        items: state.cart.map(i => ({ name: i.name, color: i.color, size: i.size, qty: i.qty, priceVND: i.priceVND })),
+        subtotalVND,
+        shippingFeeLocal: countries[state.country].shippingFee
+      };
+
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      saveData();
+      renderCart();
+      closeCheckoutModal();
+      document.getElementById('checkout-form').reset();
+      openInvoiceModal(newOrder);
+    }
+
+    // 11. INVOICE / BILL
+    function openInvoiceModal(order) {
+      const s = state.shop;
+      const c = countries[order.country] || countries.VN;
+      const subLocal = convertPrice(order.subtotalVND, order.country);
+      const totalLocal = subLocal + order.shippingFeeLocal;
+      const payMap = { bank: i18n[state.lang].payBank, cod: i18n[state.lang].payCod, card: i18n[state.lang].payCard };
+
+      document.getElementById('invoice-print-area').innerHTML = `
+        <div class="border border-line p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col sm:flex-row justify-between gap-4 border-b border-line pb-5">
+            <div class="flex items-center gap-3">
+              <img src="${s.avatar}" class="w-12 h-12 rounded-full object-cover border border-line" />
+              <div>
+                <h2 class="font-serif text-2xl tracking-[0.18em]">${s.name}</h2>
+                <p class="text-[11px] text-muted">${s.address}</p>
+                <p class="text-[11px] text-muted">${s.phone} · ${s.email}</p>
+              </div>
+            </div>
+            <div class="sm:text-right text-xs">
+              <p class="uppercase tracking-[0.2em] font-semibold text-ink mb-1">INVOICE / HÓA ĐƠN</p>
+              <p class="font-mono font-bold text-sm">${order.id}</p>
+              <p class="text-muted">${order.date}</p>
+              <p class="text-ink mt-1 font-medium">Pre-order: 7–10 ngày</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-alabaster p-4 border border-line">
+            <div>
+              <p class="uppercase tracking-[0.14em] text-muted mb-1">Khách hàng</p>
+              <p class="font-semibold text-sm">${order.customer.name}</p>
+              <p>${order.customer.phone}${order.customer.email ? ' · ' + order.customer.email : ''}</p>
+              <p class="mt-1">${order.customer.address}</p>
+              <p class="mt-0.5">${c.flag} ${c.name[state.lang]}</p>
+            </div>
+            <div class="sm:text-right">
+              <p class="uppercase tracking-[0.14em] text-muted mb-1">Thanh toán</p>
+              <p class="font-semibold">${payMap[order.payment] || order.payment}</p>
+              <p class="mt-2 inline-block border border-ink px-2.5 py-0.5 text-[11px]">${i18n[state.lang].statusSteps[order.statusStep]}</p>
+            </div>
+          </div>
+
+          <table class="w-full text-xs text-left">
+            <thead>
+              <tr class="border-b border-line text-muted uppercase tracking-[0.12em]">
+                <th class="py-2">Sản phẩm</th>
+                <th class="py-2 text-center">SL</th>
+                <th class="py-2 text-right">Đơn giá</th>
+                <th class="py-2 text-right">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${order.items.map(it => `
+                <tr class="border-b border-line/60">
+                  <td class="py-3">
+                    <div class="font-medium">${it.name}</div>
+                    <div class="text-[11px] text-muted">${it.color} / ${it.size}</div>
+                  </td>
+                  <td class="py-3 text-center">${it.qty}</td>
+                  <td class="py-3 text-right">${formatFromVND(it.priceVND, order.country)}</td>
+                  <td class="py-3 text-right font-medium">${formatFromVND(it.priceVND * it.qty, order.country)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          <div class="flex justify-end">
+            <div class="w-full sm:w-64 space-y-1.5 text-xs">
+              <div class="flex justify-between text-muted"><span>Tạm tính</span><span>${formatLocal(subLocal, order.country)}</span></div>
+              <div class="flex justify-between text-muted"><span>Phí vận chuyển</span><span>${formatLocal(order.shippingFeeLocal, order.country)}</span></div>
+              <div class="flex justify-between text-sm font-semibold border-t border-line pt-2"><span>Tổng cộng</span><span>${formatLocal(totalLocal, order.country)}</span></div>
+            </div>
+          </div>
+
+          <p class="text-center text-[11px] text-muted pt-4 border-t border-line">Thank you for shopping with ${s.name} ${s.slogan}.</p>
+        </div>
+      `;
+
+      const m = document.getElementById('invoice-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeInvoiceModal() {
+      const m = document.getElementById('invoice-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // 12. ORDER TRACKING
+    function openTrackingModal() {
+      const m = document.getElementById('tracking-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeTrackingModal() {
+      const m = document.getElementById('tracking-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function quickTrack(id) {
+      document.getElementById('track-input').value = id;
+      searchOrder();
+    }
+    function searchOrder() {
+      const q = (document.getElementById('track-input').value || '').trim().toLowerCase();
+      const o = state.orders.find(x => x.id.toLowerCase() === q || x.customer.phone.replace(/\s+/g, '') === q.replace(/\s+/g, ''));
+      const box = document.getElementById('track-result');
+      if (!o) {
+        box.innerHTML = `<div class="border border-line bg-alabaster p-6 text-center text-xs text-muted">${i18n[state.lang].trackNotFound}</div>`;
+        return;
+      }
+      const steps = i18n[state.lang].statusSteps;
+      const total = convertPrice(o.subtotalVND, o.country) + o.shippingFeeLocal;
+      box.innerHTML = `
+        <div class="border border-line p-5 sm:p-6 space-y-5 animate-fade">
+          <div class="flex flex-wrap justify-between items-center gap-3 border-b border-line pb-4">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.15em] text-muted">Order ID</p>
+              <p class="font-mono text-lg font-bold">${o.id}</p>
+            </div>
+            <button onclick='openInvoiceModal(${JSON.stringify(o).replace(/'/g, "&#39;")})' class="border border-ink hover:bg-ink hover:text-pure px-4 py-2 text-xs uppercase tracking-[0.15em] transition">
+              ${i18n[state.lang].viewBill}
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${steps.map((st, idx) => {
+              const done = idx < o.statusStep;
+              const cur = idx === o.statusStep;
+              return `
+                <div class="flex items-center gap-3 text-xs">
+                  <span class="w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${done || cur ? 'bg-ink text-pure' : 'border border-line text-muted'}">${done ? '✓' : idx + 1}</span>
+                  <span class="${cur ? 'font-semibold text-ink' : done ? 'text-body' : 'text-muted'}">${st}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="bg-alabaster border border-line p-4 flex flex-wrap justify-between gap-2 text-xs">
+            <span>${o.customer.name} · ${o.customer.phone}</span>
+            <span class="font-semibold">${formatLocal(total, o.country)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // 13. ADMIN PANEL
+    function openAdminPanel() {
+      const m = document.getElementById('admin-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      document.getElementById('adm-avatar-preview').src = state.shop.avatar;
+      document.getElementById('adm-shop-avatar').value = state.shop.avatar;
+      document.getElementById('adm-shop-name').value = state.shop.name;
+      document.getElementById('adm-shop-slogan').value = state.shop.slogan;
+      document.getElementById('adm-shop-phone').value = state.shop.phone;
+      document.getElementById('adm-shop-email').value = state.shop.email;
+      document.getElementById('adm-shop-address').value = state.shop.address;
+      renderAdminProducts();
+      renderAdminOrders();
+      lucide.createIcons();
+    }
+    function closeAdminPanel() {
+      const m = document.getElementById('admin-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function switchAdminTab(tab) {
+      ['shop', 'products', 'orders'].forEach(t => {
+        document.getElementById(`adm-tab-${t}`).classList.toggle('hidden', t !== tab);
+        document.getElementById(`adm-tab-btn-${t}`).className = t === tab
+          ? 'adm-tab-btn py-3.5 border-b-2 border-ink text-ink font-semibold whitespace-nowrap'
+          : 'adm-tab-btn py-3.5 border-b-2 border-transparent text-muted hover:text-ink whitespace-nowrap';
+      });
+    }
+
+    function handleShopAvatarUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        document.getElementById('adm-avatar-preview').src = ev.target.result;
+        document.getElementById('adm-shop-avatar').value = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+
+    function saveShopInfo() {
+      state.shop = {
+        avatar: document.getElementById('adm-shop-avatar').value.trim() || DEFAULT_SHOP.avatar,
+        name: document.getElementById('adm-shop-name').value.trim() || '10.Oct',
+        slogan: document.getElementById('adm-shop-slogan').value.trim(),
+        phone: document.getElementById('adm-shop-phone').value.trim(),
+        email: document.getElementById('adm-shop-email').value.trim(),
+        address: document.getElementById('adm-shop-address').value.trim()
+      };
+      saveData();
+      applyShopInfo();
+      showToast('Đã cập nhật thông tin Shop.');
+    }
+
+    function renderAdminProducts() {
+      const q = (document.getElementById('adm-prod-search').value || '').toLowerCase();
+      document.getElementById('adm-prod-list').innerHTML = state.products.filter(p => p.name.toLowerCase().includes(q)).map(p => `
+        <div class="bg-pure border border-line p-3 flex gap-3">
+          <img src="${p.image}" class="w-16 h-20 object-cover bg-alabaster shrink-0" />
+          <div class="flex-1 min-w-0 flex flex-col justify-between">
+            <div>
+              <span class="text-[9px] uppercase tracking-[0.15em] text-muted">${p.category}</span>
+              <p class="text-xs font-medium truncate">${p.name}</p>
+              <p class="text-xs font-semibold">${formatFromVND(p.priceVND, 'VN')}</p>
+            </div>
+            <div class="flex gap-2 mt-2">
+              <button onclick="openProductEditor('${p.id}')" class="text-[11px] border border-line px-2.5 py-0.5 hover:border-ink">Sửa</button>
+              <button onclick="state.products=state.products.filter(x=>x.id!=='${p.id}'); saveData(); renderAdminProducts(); renderProducts();" class="text-[11px] border border-line px-2.5 py-0.5 text-sale hover:border-sale">Xóa</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProductEditor(id) {
+      document.getElementById('adm-prod-editor').classList.remove('hidden');
+      if (id) {
+        const p = state.products.find(x => x.id === id);
+        document.getElementById('editor-heading').textContent = 'Chỉnh sửa sản phẩm';
+        document.getElementById('edit-id').value = p.id;
+        document.getElementById('edit-name').value = p.name;
+        document.getElementById('edit-cat').value = p.category;
+        document.getElementById('edit-price').value = p.priceVND;
+        document.getElementById('edit-orig').value = p.originalPriceVND || '';
+        document.getElementById('edit-sizes').value = (p.sizes || []).join(', ');
+        document.getElementById('edit-img').value = p.image;
+        document.getElementById('edit-img-preview').src = p.image;
+        state.editorColors = structuredClone(p.colors || []);
+      } else {
+        document.getElementById('editor-heading').textContent = 'Thêm sản phẩm mới';
+        document.getElementById('edit-id').value = '';
+        document.getElementById('edit-name').value = '';
+        document.getElementById('edit-cat').value = 'new';
+        document.getElementById('edit-price').value = '';
+        document.getElementById('edit-orig').value = '';
+        document.getElementById('edit-sizes').value = 'S, M, L, XL';
+        document.getElementById('edit-img').value = '';
+        document.getElementById('edit-img-preview').src = 'https://placehold.co/120x160/FAF9F7/111111?text=Preview';
+        state.editorColors = [{ hex: '#111111', name: 'Đen' }, { hex: '#F3ECE4', name: 'Kem Ivory' }];
+      }
+      renderEditorColors();
+    }
+    function closeProductEditor() {
+      document.getElementById('adm-prod-editor').classList.add('hidden');
+    }
+    function handleProductImageUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        document.getElementById('edit-img').value = ev.target.result;
+        document.getElementById('edit-img-preview').src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    }
+    function renderEditorColors() {
+      document.getElementById('edit-colors-list').innerHTML = state.editorColors.map((c, idx) => `
+        <span class="inline-flex items-center gap-1.5 border border-line px-2.5 py-1 text-xs">
+          <span class="w-3 h-3 rounded-full border border-neutral-300" style="background:${c.hex}"></span>
+          ${c.name}
+          <button type="button" onclick="state.editorColors.splice(${idx},1); renderEditorColors();" class="ml-1 text-muted hover:text-ink">×</button>
+        </span>
+      `).join('');
+    }
+    function addEditorColor() {
+      const hex = document.getElementById('new-c-hex').value;
+      const name = document.getElementById('new-c-name').value.trim();
+      if (!name) return;
+      state.editorColors.push({ hex, name });
+      document.getElementById('new-c-name').value = '';
+      renderEditorColors();
+    }
+    function saveProduct() {
+      const id = document.getElementById('edit-id').value;
+      const name = document.getElementById('edit-name').value.trim();
+      const priceVND = Number(document.getElementById('edit-price').value);
+      if (!name || !priceVND) { showToast('Vui lòng nhập tên và giá sản phẩm.'); return; }
+      const obj = {
+        id: id || '10OCT' + Date.now(),
+        category: document.getElementById('edit-cat').value,
+        name,
+        priceVND,
+        originalPriceVND: document.getElementById('edit-orig').value ? Number(document.getElementById('edit-orig').value) : null,
+        image: document.getElementById('edit-img').value.trim() || 'https://placehold.co/600x800/FDFBFA/7A5D80?text=10.Oct',
+        sizes: document.getElementById('edit-sizes').value.split(',').map(s => s.trim()).filter(Boolean),
+        colors: state.editorColors.length ? state.editorColors : [{ hex: '#7A5D80', name: 'Mặc định' }]
+      };
+      if (id) {
+        const i = state.products.findIndex(x => x.id === id);
+        if (i >= 0) state.products[i] = obj;
+      } else state.products.unshift(obj);
+      saveData();
+      renderAdminProducts();
+      renderProducts();
+      closeProductEditor();
+      showToast('Đã lưu sản phẩm.');
+    }
+
+    function renderAdminOrders() {
+      const steps = i18n[state.lang].statusSteps;
+      document.getElementById('adm-orders-list').innerHTML = state.orders.map((o, idx) => {
+        const total = convertPrice(o.subtotalVND, o.country) + o.shippingFeeLocal;
+        return `
+          <div class="bg-pure border border-line p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-xs">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-sm">${o.id}</span>
+                <span class="text-muted">${o.date}</span>
+              </div>
+              <p class="font-medium">${o.customer.name} · ${o.customer.phone}</p>
+              <p class="text-muted">${o.customer.address}</p>
+              <p class="font-semibold">${formatLocal(total, o.country)}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select onchange="state.orders[${idx}].statusStep=Number(this.value); saveData(); showToast('Đã cập nhật trạng thái đơn!');" class="border border-line bg-alabaster px-3 py-2 text-xs">
+                ${steps.map((st, sIdx) => `<option value="${sIdx}" ${o.statusStep === sIdx ? 'selected' : ''}>${st}</option>`).join('')}
+              </select>
+              <button onclick='openInvoiceModal(${JSON.stringify(o).replace(/'/g, "&#39;")})' class="bg-ink text-pure px-3.5 py-2 text-xs uppercase tracking-wider">Bill</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // INIT
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('lang-select').value = state.lang;
+      document.getElementById('lang-select-mobile').value = state.lang;
+      applyShopInfo();
+      applyTranslations();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
